@@ -68,5 +68,77 @@ The input image for testing had the following specifications:
  * RAW 10-bit (RGGB CFA pattern)
  * 3280 x 2460 pixels
 
-As can be seen on the timings above, compression runs at up to 41 fps, which matches the requirements
+and looks like this:
+
+[[https://github.com/mtnwrw/pdqimage/blob/master/images/raw_reference_s.png]]
+
+As can be seen on the timings in the table above, compression runs at up to 41 fps, which matches the requirements
 to be real-time on 30 fps input sources.
+
+## Image Quality
+
+The compression algorithm used in this library is lossy and therefore the image quality will be degraded,
+depending on the selected target image quality, where lower quality is associated with smaller output
+files. The above test image was used again to compress it down using different quality settings. In
+order to assess the signal quality, the Peak-Signal-to-Noise-Ratio (PSNR) of the decompressed
+images were compared to the original. It should be noted that both, the original and the decompressed
+images in this test were RAW images whereas the PSNR was computed on __demosaiced__ images that were
+also truncated to 8 bits per pixel (the original data has a depth of 10 bits and dcraw
+was used for demosaicing). This strange comparison-base was used to be able to draw a
+comparison with JPEG, which cannot compress RAW images.
+
+| Image Quality   | PSNR (dB)   | Output Size  | Original Size | Image Format      |
+| --------------- | ----------- | -----------: | ------------: | ----------------- |
+| LOW             | 32.73       |  3,748,552   | 16,163,840    | RAW (RGGB) 10-Bit |
+| MEDIUM          | 35.67       |  5,062,360   | 16,163,840    | RAW (RGGB) 10-Bit |
+| HIGH            | 39.69       |  6,297,704   | 16,163,840    | RAW (RGGB) 10-Bit |
+
+Here is how the output for the low-quality image looks like (note to mobile-phone users:
+sorry for the huge datasets):
+
+[[https://github.com/mtnwrw/pdqimage/blob/master/images/raw_low_s.png]]
+
+..and the same for medium quality:
+
+[[https://github.com/mtnwrw/pdqimage/blob/master/images/raw_medium_s.png]]
+
+...and finally for high quality:
+
+[[https://github.com/mtnwrw/pdqimage/blob/master/images/raw_high_s.png]]
+
+### Comparison to JPEG
+
+So how are we standing in relation to the JPEG standard ?
+
+First of all, standard JPEG was not specified for compressing raw images and images with
+larger bit-depths (OK, JPEG 9.1 can compress 12 bits now). So the comparison between the
+CFA image compressor and JPEG lags a bit behind. Nevertheless, the demosaiced reference
+image (truncated to 8 bits) underwent compression using JPEG with different quality factors.
+Please note that the JPEG files only store 8-bits per element, therefore 2 bits per pixel 
+are already "lost" from the original raw image. Without further ado, here are the results:
+
+| Image Quality   | PSNR (dB)   | Output Size  |
+| --------------- | ----------- | -----------: |
+| 80              | 33.35       |  1,509,596   |
+| 90              | 37.07       |  3,199,063   |
+| 95              | 39.46       |  4,858,581   |
+
+
+And here are the output images, first for quality 80:
+
+[[https://github.com/mtnwrw/pdqimage/blob/master/images/raw_jpeg_80.jpg]]
+
+
+...quality 90:
+
+[[https://github.com/mtnwrw/pdqimage/blob/master/images/raw_jpeg_90.jpg]]
+
+
+...and quality 95:
+[[https://github.com/mtnwrw/pdqimage/blob/master/images/raw_jpeg_95.jpg]]
+
+
+As far as one can make assumptions and draw conclusions from only one testcase, it can be said
+that the image quality is comparable to that of JPEG and the filesizes are slightly larger
+than JPEG (though the compressed files actually have 2 bits per pixel information gain on 
+JPEG which was factored out for the PSNR comparison).
