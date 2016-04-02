@@ -27,6 +27,7 @@ In order to achieve high compression throughput this library uses:
  * Multithreading 
  * Optimized ARM/NEON assembler
  * Algorithmically simplicistic coders
+
 for optimum performance. As of now, there is no version for Android/ix86 of this
 library, though there might be in the future. As emphasis is currently put on the compression
 part, as of now the decoding is not as fast as the encoding, though the algorithm
