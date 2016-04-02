@@ -15,10 +15,10 @@ to various raw CFA inputs (all four permutations which are supported by the Andr
 platform).
 
 The emphasis on compression throughput sacrifices compression efficiency, therefore
-the output filesize, though within the ballpark range of JPEG, will not necessarily
+the output file-size, though within the ballpark range of JPEG, will not necessarily
 match that of JPEG (especially on RAW input images, though plain JPEG does not support CFA
 images anyway). As with standard JPEG, the compression algorithm used here belongs to
-the family of __lossy__ algorithms. This means that after decompressing the image again,
+the family of _lossy_ algorithms. This means that after decompressing the image again,
 there will be a difference between the original image and the reconstructed image.
 The algorithms are chosen such that the perceived difference will only be slightly
 noticeable, depending on the chosen output image quality.
@@ -81,11 +81,9 @@ The compression algorithm used in this library is lossy and therefore the image 
 depending on the selected target image quality, where lower quality is associated with smaller output
 files. The above test image was used again to compress it down using different quality settings. In
 order to assess the signal quality, the Peak-Signal-to-Noise-Ratio (PSNR) of the decompressed
-images were compared to the original. It should be noted that both, the original and the decompressed
-images in this test were RAW images whereas the PSNR was computed on __demosaiced__ images that were
-also truncated to 8 bits per pixel (the original data has a depth of 10 bits and dcraw
-was used for demosaicing). This strange comparison-base was used to be able to draw a
-comparison with JPEG, which cannot compress RAW images.
+images were computed with respect to the (uncompressed) original. It should be noted that both,
+the original and the decompressed images in this test were RAW images whereas the PSNR was computed on __demosaiced__ images that were also truncated to 8 bits per pixel (the original data has a depth of 10 bits and dcraw was used for demosaicing). This unorthodox baseline for comparison was used in order to be able to draw a
+comparison between JPEG and this implementation. The former not being able to process RAW images.
 
 | Image Quality   | PSNR (dB)   | Output Size  | Original Size | Image Format      |
 | --------------- | ----------- | -----------: | ------------: | ----------------- |
@@ -108,13 +106,13 @@ sorry for the huge datasets):
 
 ### Comparison to JPEG
 
-So how are we standing in relation to the JPEG standard ?
+So how are we standing in relation to JPEG ?
 
 First of all, standard JPEG was not specified for compressing raw images and images with
 larger bit-depths (OK, JPEG 9.1 can compress 12 bits now). So the comparison between the
-CFA image compressor and JPEG lags a bit behind. Nevertheless, the demosaiced reference
+Bayer/raw image compressor and JPEG lags a bit behind. Nevertheless, the _demosaiced_ reference
 image (truncated to 8 bits) underwent compression using JPEG with different quality factors.
-Please note that the JPEG files only store 8-bits per element, therefore 2 bits per pixel 
+Please note that the JPEG files only store 8-bits per element, therefore 2 bits per element
 are already "lost" from the original raw image. Without further ado, here are the results:
 
 | Image Quality   | PSNR (dB)   | Output Size  |
@@ -138,7 +136,50 @@ And here are the output images, first for quality 80:
 [[https://github.com/mtnwrw/pdqimage/blob/master/images/raw_jpeg_95.jpg]]
 
 
-As far as one can make assumptions and draw conclusions from only one testcase, it can be said
-that the image quality is comparable to that of JPEG and the filesizes are slightly larger
-than JPEG (though the compressed files actually have 2 bits per pixel information gain on 
-JPEG which was factored out for the PSNR comparison).
+### Compression Artifacts
+
+Another concern when using lossy image compression algorithms are _compression artifacts_ . These artifacts
+usually originate from the underlying mathematical transform in conjunction with coefficient quantization
+and also from computation-block boundaries that are often found in image compression schemes. For example,
+JPEG uses so-called macroblocks of sizes 16x16 (Y) and 8x8 (CrCb) as computation-block for the transform.
+As each block is processed separately and without overlap, the boundaries at blocks often do not match
+due to coefficient truncation and the associated imperfect reconstruction.
+
+Of course the algorithm implemented in this library also suffers from these artifacts. However as it does
+not make use of small-block DCT (or other transforms directly related to the DFT), it actually does not
+suffer too much from it. However it has other drawbacks, like a strong low-pass
+characteristic that might be visually displeasing in areas where detail is required.
+
+In order to illustrate how artifacts look like, consider a part of the test image (highlighted in red):
+
+[[https://github.com/mtnwrw/pdqimage/blob/master/images/zoom1_reference.png]]
+
+Zooming-in on the area marked in red, which contains a couple of high-frequency details, this is how the uncompressed original looks like:
+
+[[https://github.com/mtnwrw/pdqimage/blob/master/images/zoomwin1_reference.png]]
+
+Now compare that to JPEG, compressed with quality 80:
+
+[[https://github.com/mtnwrw/pdqimage/blob/master/images/zoomwin1_jpeg80.png]]
+
+So-called "ringing artifacts" which originate from truncation errors and partly also
+from blocking-artifacts are quite apparent, especially around the twigs.
+
+Finally, this is how the LOW quality image with the algorithm in this repository looks like:
+
+[[https://github.com/mtnwrw/pdqimage/blob/master/images/zoomwin1_low.png]]
+
+
+### Conclusion
+
+As far as one can make assumptions and draw conclusions from only one test-case (answer: no, one can not),
+it can be estimated that the image quality is comparable to that of JPEG and the file-sizes are "slightly" larger than JPEG (though the compressed files in this comparison actually have 2 bits per pixel information gain on  JPEG which was factored out for the PSNR comparison).
+
+## Future Work
+
+Currently, the decompression part is completely unoptimized and therefore decompression takes significantly
+longer than compression. The employed algorithms are quite symmetric from a computational point of view,
+thus an equally intensive optimization at this point should also yield real-time performance on decompression. Furthermore, an additional post-processing after decompression, which has not been implemented yet, can be used to further enhance the PSNR, especially at block boundaries.
+
+As this library also contains some Bayer/raw processing code for demosaicing, (mildly) optimizing that part is
+next on the list.
