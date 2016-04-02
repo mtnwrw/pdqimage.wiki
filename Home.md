@@ -68,5 +68,5 @@ The input image for testing had the following specifications:
  * RAW 10-bit (RGGB CFA pattern)
  * 3280 x 2460 pixels
 
-As can be seen on the timings above, compress runs at up to 41 fps, which matches the requirements
+As can be seen on the timings above, compression runs at up to 41 fps, which matches the requirements
 to be real-time on 30 fps input sources.
