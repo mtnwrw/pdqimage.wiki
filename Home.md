@@ -46,7 +46,7 @@ are patent-free.
 
 So how fast is it ? And what does "real-time" imply ?
 
-A camera sensor connected via MIPI-2 in standard handheld devices can acquire around
+A camera sensor connected via MIPI/CSI-2 in standard handheld devices can acquire around
 250 Megapixels/s (assuming 2-bytes per pixel), which is equivalent to streaming
 8-Megapixel images with a framerate of around 33 fps or 4k images at around 30 fps.
 The goal of this library is to compress images of that size in about the same framerate
