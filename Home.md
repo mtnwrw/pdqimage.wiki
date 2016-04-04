@@ -66,7 +66,7 @@ threads:
 
 The input image for testing had the following specifications:
  * RAW 10-bit (RGGB CFA pattern)
- * 3280 x 2460 pixels
+ * 3280 x 2464 pixels
 
 and looks like this:
 
