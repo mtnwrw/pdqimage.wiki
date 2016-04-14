@@ -46,11 +46,17 @@ are patent-free.
 
 So how fast is it ? And what does "real-time" imply ?
 
-A camera sensor connected via MIPI/CSI-2 in standard handheld devices can acquire around
-250 Megapixels/s (assuming 2-bytes per pixel), which is equivalent to streaming
+Most cameras sensor connected via MIPI/CSI-2 in standard handheld devices can acquire around
+250 Megapixels/s, which is equivalent to streaming
 8-Megapixel images with a framerate of around 33 fps or 4k images at around 30 fps.
-The goal of this library is to compress images of that size in about the same framerate
-they can be acquired in, at least on a decent CPU.
+The new MIPI/CSI-2 v1.3 specification - using a different PHY that embeds the clock in the signal -
+technically allows for bandwidths of up to 5.7 Gbps per lane, which accumulates
+to 22.8 Gbps on a 4-lane system, therefore being able to stream 4k RAW images with 12 bits
+of depth at a blazing 230 fps. But do not expect to have this kind of power in your phone anytime
+soon.
+
+The goal of this library is to compress images in about the same framerate
+they can be acquired in on current mobile camera hardware, at least on a decent CPU.
 
 In order to determine how fast this library can compress, a simple test that compresses
 the __same__ image 20 times with timings taken on every run has been used and the
