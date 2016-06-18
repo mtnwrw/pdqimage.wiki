@@ -46,16 +46,16 @@ are patent-free.
 
 So how fast is it ? And what does "real-time" imply ?
 
-Most cameras sensor connected via MIPI/CSI-2 in standard handheld devices can acquire around
+Most camera sensors connected via MIPI/CSI-2 in standard handheld devices can acquire around
 250 Megapixels/s, which is equivalent to streaming
-8-Megapixel images with a framerate of around 33 fps or 4k images at around 30 fps.
+8-Megapixel images with a frame-rate of around 33 fps or 4k images at around 30 fps.
 The new MIPI/CSI-2 v1.3 specification - using a different PHY that embeds the clock in the signal -
 technically allows for bandwidths of up to 5.7 Gbps per lane, which accumulates
 to 22.8 Gbps on a 4-lane system, therefore being able to stream 4k RAW images with 12 bits
 of depth at a blazing 230 fps. But do not expect to have this kind of power in your phone anytime
 soon.
 
-The goal of this library is to compress images in about the same framerate
+The goal of this library is to compress images in about the same frame-rate
 they can be acquired in on current mobile camera hardware, at least on a decent CPU.
 
 In order to determine how fast this library can compress, a simple test that compresses
@@ -70,16 +70,13 @@ threads:
 | MEDIUM          | 27.3ms       |  5,062,360   | 16,163,840    | RAW (RGGB) 10-Bit |
 | HIGH            | 31.3ms       |  6,297,704   | 16,163,840    | RAW (RGGB) 10-Bit |
 
-The input image for testing had the following specifications:
- * RAW 10-bit (RGGB CFA pattern)
- * 3280 x 2464 pixels
 
 and looks like this:
 
 [[https://github.com/mtnwrw/pdqimage/blob/master/images/raw_reference_s.png]]
 
-As can be seen on the timings in the table above, compression runs at up to 41 fps, which matches the requirements
-to be real-time on 30 fps input sources.
+As can be seen on the timings in the table above, compression runs at up to 41 fps, which matches the requirements to be real-time on 30 fps input sources. It should be noted that this benchmark was acquired
+by using a command-line executable on a rooted phone, therefore bypassing the Java layer and the camera was not actively acquiring data at the same time. 
 
 ## Image Quality
 
@@ -175,6 +172,9 @@ Finally, this is how the LOW quality image with the algorithm in this repository
 
 [[https://github.com/mtnwrw/pdqimage/blob/master/images/zoomwin1_low.png]]
 
+### YUV Data
+
+See [here](Performance-on-8-Bit-YUV-Data) for results of the evaluation for YUV420 images.
 
 ### Conclusion
 
