@@ -15,7 +15,7 @@ threads:
 
 Note that the slightly slower timings originate from a bit more workload (yes, YUV are actually more pixels than the RAW image). In fact, on the test device the RAW compression seemed to be bound by the memory bandwidth and not by the CPU.
 
-As with the images originating from the RAW compression, here is how the output looks like.
+Here is how the output looks like.
 
 Low quality:
 
